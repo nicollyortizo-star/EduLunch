@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduLunch - Tienda Escolar</title>
+    <style>
+        body {
+            font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+            background-color: #f5f1ed;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        h1, h2, h3 {
+            margin: 0;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /*login*/
+        #login-page, #menu-page {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        body:not(.logged-in) #login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body.logged-in #menu-page {
+            display: flex;
+            width: 100%;
+        }
+
+        .login-container {
+            background-color: #fff6e9;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            width: 800px;
+            overflow: hidden;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .login-form-section, .login-info-section {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .login-info-section {
+            background-color: #f8e7d4;
+            border-left: 1px solid #c97a33;
+        }
+
+        .login-form-section h1 {
+            color: #a0522d;
+            font-size: 3em;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 280px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #654321;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dcb892;
+            border-radius: 8px;
+            background-color: #fff;
+            font-size: 1em;
+        }
+
+        .input-group input:focus {
+            outline: 2px solid #a0522d;
+        }
+
+        button {
+            background-color: #a0522d;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1em;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        button:hover {
+            background-color: #8b3d1c;
+            transform: scale(1.05);
+        }
+
+        .profile-picture {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 15px;
+            border: 3px solid #a0522d;
+            display: none;
+        }
+
+        .profile-name, .profile-role {
+            display: none;
+            color: #333;
+        }
+
+        .profile-name {
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+
+        .profile-role {
+            font-size: 1.1em;
+            color: #555;
+        }
+
+        /*menu*/
+        .sidebar {
+            width: 260px;
+            background-color: #f8e7d4;
+            padding: 25px 20px;
+            box-shadow: 3px 0 8px rgba(0, 0, 0, 0.08);
+            min-height: 100vh;
+        }
+
+        .sidebar h2 {
+            color: #a0522d;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .category-button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            background-color: #d2a679;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .category-button:hover {
+            background-color: #a0522d;
+        }
+
+        .category-button.active {
+            background-color: #a0522d;
+            transform: scale(1.03);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            background-color: #fffdf8;
+        }
+
+        .header-search {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+
+        .header-search input[type="text"] {
+            padding: 10px;
+            border: 1px solid #dcb892;
+            border-radius: 8px;
+            width: 280px;
+            background-color: #fff;
+        }
+
+        /*comidas*/
+        .menu-grid-container {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+        }
+
+        .menu-items {
+            flex: 2;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .menu-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-item img {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;       
+            object-fit: cover;        
+            display: block;
+            margin: 0 auto 15px;
+        }
+
+        .item-info {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .item-info h3 {
+            color: #a0522d;
+            margin-bottom: 5px;
+        }
+
+        .item-info p {
+            color: #555;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .item-info button {
+            background-color: #d2a679;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        /*compras*/
+        .cart-section {
+            width: 300px;
+            background-color: #fff6e9;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: -2px 0 6px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .cart-section h2 {
+            color: #a0522d;
+            border-bottom: 2px solid #d2a679;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        #cart-items {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+
+        #cart-items li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #d2a679;
+        }
+
+        .cart-total {
+            font-size: 1.1em;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 2px solid #a0522d;
+        }
+
+        .payment-options button {
+            background-color: #a0522d;
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px;
+        }
+
+        /*modal*/
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fffdf8;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .modal-content h3 {
+            color: #a0522d;
+            margin-bottom: 10px;
+        }
+
+        .modal-content button {
+            margin: 8px;
+            padding: 10px 20px;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+
+        @media (max-width: 1024px) {
+            .menu-grid-container {
+             flex-direction: column;
+        }
+        .cart-section {
+            width: 100%;
+        }
+    }
+
+        @media (max-width: 768px) {
+        .login-container {
+            flex-direction: column;
+            width: 90%;
+        }
+
+        .sidebar {
+            width: 100%;
+            min-height: auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .main-content {
+            padding: 15px;
+        }
+
+        .menu-item img {
+            width: 200px;
+            height: 200px;
+        }
+
+        .header-search {
+            flex-direction: column;
+            gap: 10px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        h1 {
+            font-size: 1.5em;
+        }
+        .menu-item img {
+            width: 150px;
+            height: 150px;
+        }
+        .cart-section {
+            padding: 15px;
+        }
+    }
+    </style>
+</head>
+<body>
+
+    <!-- ---------- LOGIN PAGE ---------- -->
+    <div id="login-page">
+        <div class="login-container">
+            <div class="login-form-section">
+                <h1>EduLunch</h1>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label for="username">Usuario:</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Contraseña:</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <button type="submit">Ingresar</button>
+                </form>
+            </div>
+            <div class="login-info-section">
+                <img src="" alt="Foto de Perfil" class="profile-picture" id="profilePicture">
+                <div class="profile-name" id="profileName"></div>
+                <div class="profile-role" id="profileRole"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------- MENÚ PRINCIPAL ---------- -->
+    <div id="menu-page">
+        <div class="sidebar">
+            <h2>Categorías</h2>
+            <button class="category-button active" onclick="showCategory('almuerzos', this)">Almuerzos</button>
+            <button class="category-button" onclick="showCategory('desayunos', this)">Desayunos</button>
+            <button class="category-button" onclick="showCategory('fritos', this)">Fritos</button>
+            <br>
+            <br>
+            <br>
+            <br>
+            <button class="category-button" onclick="logout()">Cerrar Sesión</button>
+        </div>
+
+        <div class="main-content">
+            <div class="header-search">
+                <h1 id="current-category-title">Menú de Almuerzos</h1>
+                <input type="text" id="search-bar" placeholder="🔍 Buscar...">
+            </div>
+
+            <div class="menu-grid-container">
+                <div class="menu-items" id="menu-items-container"></div>
+
+                <div class="cart-section">
+                    <h2>Tu Pedido</h2>
+                    <ul id="cart-items">
+                        <p id="empty-cart-message">El carrito está vacío.</p>
+                    </ul>
+                    <div class="cart-total">
+                        <span>Total:</span>
+                        <span id="cart-total-amount">$0</span>
+                    </div>
+                    <div class="payment-options">
+                        <button onclick="openPaymentModal()">Pagar Pedido</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------- MODAL DE PAGO ---------- -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <h3>Método de Pago</h3>
+            <p>Total a pagar: <strong id="modalTotal">$0</strong></p>
+            <button onclick="finalizePayment('Efectivo')">Efectivo</button>
+            <button onclick="finalizePayment('Plataforma')">Plataforma Digital</button>
+            <p><a href="#" onclick="closePaymentModal()" style="color:#a0522d;">Cancelar</a></p>
+        </div>
+    </div>
+
+    <script>
+        const menuData = {
+            almuerzos: [
+                { id: 1, name: "Menu Casero", description: "Crujiente filete de pescado con arroz, tajadas doradas y ensalada al gusto.", price: 15000,  img: "https://i.pinimg.com/1200x/87/9e/d3/879ed39101109907d9a439f39f0beeab.jpg" },
+                { id: 2, name: "Bandeja Especial", description: "delicioso plato típico colombiano con arroz, huevo frito, tajadas de plátano maduro, aguacate, fríjoles, chicharrón, tomate y carne, con proteina extra.", price: 17000,  img: "https://i.pinimg.com/736x/74/1f/eb/741feb7c0cc1b9dd8b4338ce1ada6fe3.jpg" },
+            ],
+            desayunos: [
+                { id: 3, name: "Arepa con huevo", description: "Arepas asadas con mantequilla y quesito, huevitos revueltos y Chocolate/Cafe ", price: 1000, img: "https://i.pinimg.com/736x/36/54/c6/3654c60b4db2dd09f66165b35deac21e.jpg" },
+                { id: 4, name: "Recalentado de frijoles", description: "Recalentado de frijoles con arepa y quesito, chorizo/salchicha", price: 12000, img: "https://i.pinimg.com/736x/cb/f0/84/cbf08494a2c413107d46746ba9968173.jpg" },
+            ],
+            fritos: [
+                { id: 5, name: "Empanada de Carne", description: "Pasteles de pollo", price: 2500, img: "https://i.pinimg.com/736x/cc/0d/2e/cc0d2e84a953218f776546eaf9d7313c.jpg" },
+                { id: 6, name: "Papa Rellena", description: "Empanadas", price: 3000, img: "https://i.pinimg.com/736x/60/f6/64/60f664cd9d9b08c62a91718357fc85d4.jpg" },
+            ]
+        };
+
+        const userData = {
+            josejorge: { pass: 'pass1', name: 'Jose Jorge', role: 'Docente Software', img: "https://i.pinimg.com/736x/7e/a8/b9/7ea8b985b6938680d0466040bef7b557.jpg" },
+        };
+
+        const loginForm = document.getElementById('loginForm');
+        const profilePicture = document.getElementById('profilePicture');
+        const profileName = document.getElementById('profileName');
+        const profileRole = document.getElementById('profileRole');
+        const menuContainer = document.getElementById('menu-items-container');
+        const currentCategoryTitle = document.getElementById('current-category-title');
+
+        let cart = [];
+        let currentCategory = 'almuerzos';
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (userData[username] && userData[username].pass === password) {
+                document.body.classList.add('logged-in');
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('menu-page').style.display = 'flex';
+                const user = userData[username];
+                profilePicture.src = user.img;
+                profileName.textContent = user.name;
+                profileRole.textContent = user.role;
+                profilePicture.style.display = 'block';
+                profileName.style.display = 'block';
+                profileRole.style.display = 'block';
+                showCategory('almuerzos');
+            } else {
+                alert('Usuario o contraseña incorrectos');
+            }
+        });
+
+        function showCategory(category, button) {
+            currentCategory = category;
+            currentCategoryTitle.textContent = `Menú de ${category.charAt(0).toUpperCase() + category.slice(1)}`;
+            document.querySelectorAll('.category-button').forEach(btn => btn.classList.remove('active'));
+            if (button) button.classList.add('active');
+            renderMenuItems(menuData[category]);
+        }
+
+        function renderMenuItems(items) {
+            menuContainer.innerHTML = items.map(item => `
+                <div class="menu-item">
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="item-info">
+                        <h3>${item.name}</h3>
+                        <p>${item.description}</p>
+                        <p><strong>$${item.price}</strong></p>
+                        <button onclick="addToCart(${item.id})">Agregar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const item = [...menuData.almuerzos, ...menuData.desayunos, ...menuData.fritos].find(i => i.id === id);
+            cart.push(item);
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartList = document.getElementById('cart-items');
+            const totalAmount = document.getElementById('cart-total-amount');
+            const emptyMsg = document.getElementById('empty-cart-message');
+
+            if (cart.length === 0) {
+                emptyMsg.style.display = 'block';
+                totalAmount.textContent = '$0';
+                cartList.innerHTML = `<p id="empty-cart-message">El carrito está vacío.</p>`;
+                return;
+            }
+
+            emptyMsg.style.display = 'none';
+            cartList.innerHTML = cart.map((item, index) => `
+                <li>
+                    ${item.name} <span>$${item.price}</span>
+                </li>
+            `).join('');
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            totalAmount.textContent = `$${total}`;
+        }
+
+        function openPaymentModal() {
+            document.getElementById('paymentModal').style.display = 'flex';
+            document.getElementById('modalTotal').textContent = document.getElementById('cart-total-amount').textContent;
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+
+        function finalizePayment(method) {
+            alert(`Pago realizado con ${method}`);
+            cart = [];
+            updateCart();
+            closePaymentModal();
+        }
+
+        function logout() {
+            document.body.classList.remove('logged-in');
+            document.getElementById('menu-page').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+        }
+
+        // Inicialización
+        showCategory('almuerzos');
+    </script>
+</body>
+</html>
+
